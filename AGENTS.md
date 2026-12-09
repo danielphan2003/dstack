@@ -75,6 +75,7 @@ When committing:
 
 - commit unsigned, and never trigger a signing prompt; Daniel's signing key is a YubiKey that needs a touch for every signature
 - in a repository with a GitHub remote, work on a branch and land it through a pull request; Daniel's squash merge on GitHub produces a GitHub-signed commit on the default branch
+- in a Radicle repository, link every patch you open or push using its explorer URL (`https://radicle.network/nodes/seed.radicle.dev/rad:<RID>/patches/<patch-id>`) in chat and via T3's `link_pull_request` (or `link_pull_requests`) so T3 web and mobile open it in the in-app patch viewer
 - write every commit message and pull request title as a Conventional Commit (`type(scope): summary`, e.g. `feat(services): …`, `fix(ci): …`, `docs: …`); the squash merge uses the PR title as the commit on the default branch
 - check the current branch before committing, and never commit or push to the default branch
 
