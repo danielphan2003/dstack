@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import test from "node:test";
+import test, { describe } from "node:test";
 
 const script = fileURLToPath(new URL("./share.mjs", import.meta.url));
 const MAX_HTML_BYTES = 512 * 1024;
@@ -50,11 +50,19 @@ process.stdout.write(JSON.stringify(output));
     FAKE_STATE_FILE: path.join(root, "fake-state.json"),
     FAKE_CAPTURE_DIR: captures,
   };
-  const run = (args, extraEnv = {}) => spawnSync(process.execPath, [script, ...args], {
-    cwd: root,
-    encoding: "utf8",
-    env: { ...baseEnv, ...extraEnv },
-    timeout: 30_000,
+  const run = (args, extraEnv = {}) => new Promise((resolve) => {
+    execFile(process.execPath, [script, ...args], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...baseEnv, ...extraEnv },
+      timeout: 30_000,
+    }, (error, stdout, stderr) => {
+      resolve({
+        status: error ? (typeof error.code === "number" ? error.code : 1) : 0,
+        stdout,
+        stderr,
+      });
+    });
   });
   const htmlPath = path.join(root, "page.html");
   const writeHtml = (contents) => writeFile(htmlPath, contents);
@@ -123,11 +131,13 @@ async function capturedClient(h, call) {
   return readFile(path.join(h.captures, call, "client.tsx"), "utf8");
 }
 
+describe("lakebed-share", { concurrency: true }, () => {
+
 test("Node encryption round-trips through the generated WebCrypto shell in both modes", async (t) => {
   const h = await harness(t);
   const html = "<!doctype html><html><body><h1>round trip</h1></body></html>";
   await h.writeHtml(html);
-  const plain = receipt(h.run(["publish", h.htmlPath, "--name", "round-trip", "--json"]));
+  const plain = receipt(await h.run(["publish", h.htmlPath, "--name", "round-trip", "--json"]));
   const plainRecord = await readRecord(h.state, "round-trip");
   const plainClient = await capturedClient(h, "call-1");
   assert.equal(await decryptWithGeneratedShell(plainClient, plainRecord.secret, "", ""), html);
@@ -140,7 +150,7 @@ test("Node encryption round-trips through the generated WebCrypto shell in both 
   assert.ok(csp.content.includes("connect-src 'none'") && csp.content.startsWith("default-src 'none'"));
   assert.ok(iframe.srcdoc.startsWith("<!doctype html>"), "doctype stays first so the page renders in standards mode");
 
-  const protectedReceipt = receipt(h.run(
+  const protectedReceipt = receipt(await h.run(
     ["publish", h.htmlPath, "--name", "round-trip-pass", "--passphrase-env", "SHARE_TEST_PASSWORD", "--json"],
     { SHARE_TEST_PASSWORD: "correct horse" },
   ));
@@ -156,8 +166,8 @@ test("Node encryption round-trips through the generated WebCrypto shell in both 
 test("republish preserves the share URL and deployment binding; --new rotates them", async (t) => {
   const h = await harness(t);
   await h.writeHtml("<h1>stable</h1>");
-  const first = receipt(h.run(["publish", h.htmlPath, "--name", "stable", "--json"]));
-  const second = receipt(h.run(["publish", h.htmlPath, "--name", "stable", "--json"]));
+  const first = receipt(await h.run(["publish", h.htmlPath, "--name", "stable", "--json"]));
+  const second = receipt(await h.run(["publish", h.htmlPath, "--name", "stable", "--json"]));
   assert.ok(first.url === second.url, "republish keeps the complete share URL stable");
   assert.ok(first.deployId === second.deployId, "republish updates the same deployment");
   assert.equal(second.reused, true);
@@ -166,7 +176,7 @@ test("republish preserves the share URL and deployment binding; --new rotates th
   assert.equal(binding.url, new URL(first.url).origin + new URL(first.url).pathname);
   assert.equal(binding.api, "https://api.lakebed.dev");
 
-  const rotated = receipt(h.run(["publish", h.htmlPath, "--name", "stable", "--new", "--json"]));
+  const rotated = receipt(await h.run(["publish", h.htmlPath, "--name", "stable", "--new", "--json"]));
   assert.ok(rotated.url !== second.url, "--new changes the share URL");
   assert.ok(rotated.deployId !== second.deployId, "--new creates another deployment");
   assert.equal(rotated.reused, false);
@@ -179,9 +189,9 @@ test("a failed republish leaves the saved deployment record unchanged", async (t
   ]) {
     const h = await harness(t);
     await h.writeHtml("<h1>consistency</h1>");
-    receipt(h.run(["publish", h.htmlPath, "--name", "consistent", "--json"]));
+    receipt(await h.run(["publish", h.htmlPath, "--name", "consistent", "--json"]));
     const before = await readRecord(h.state, "consistent");
-    const failed = h.run(["publish", h.htmlPath, "--name", "consistent", "--json"], override);
+    const failed = await h.run(["publish", h.htmlPath, "--name", "consistent", "--json"], override);
     assert.equal(failed.status, 1);
     assert.ok(failed.stderr.includes(expected), "mismatched deployment is rejected");
     const after = await readRecord(h.state, "consistent");
@@ -192,7 +202,7 @@ test("a failed republish leaves the saved deployment record unchanged", async (t
 test("unclaimed deployments without a claim token are refused and APIs are normalized", async (t) => {
   const h = await harness(t);
   await h.writeHtml("<h1>claim validation</h1>");
-  const noClaimToken = h.run(
+  const noClaimToken = await h.run(
     ["publish", h.htmlPath, "--name", "no-claim", "--json"],
     { FAKE_NO_CLAIM_TOKEN: "true" },
   );
@@ -200,11 +210,11 @@ test("unclaimed deployments without a claim token are refused and APIs are norma
   assert.ok(noClaimToken.stderr.includes("without a claim token"));
   await assert.rejects(() => readRecord(h.state, "no-claim"));
 
-  const invalidApi = h.run(["publish", h.htmlPath, "--name", "bad-api", "--api", "http://example.test"]);
+  const invalidApi = await h.run(["publish", h.htmlPath, "--name", "bad-api", "--api", "http://example.test"]);
   assert.equal(invalidApi.status, 1);
   assert.ok(invalidApi.stderr.includes("must use HTTPS"));
 
-  const local = receipt(h.run(["publish", h.htmlPath, "--name", "local-api", "--api", "http://localhost:4010", "--json"]));
+  const local = receipt(await h.run(["publish", h.htmlPath, "--name", "local-api", "--api", "http://localhost:4010", "--json"]));
   assert.equal(local.name, "local-api");
   assert.equal((await readRecord(h.state, "local-api")).api, "http://localhost:4010");
 });
@@ -215,11 +225,11 @@ test("self-containment lint identifies remote references and --allow-external wa
 <img src="https://cdn.example.test/image.png">
 <style>@import url(//fonts.example.test/site.css); .hero { background: url('https://img.example.test/bg.png') }</style>
 <link rel="stylesheet" href="https://styles.example.test/app.css">`);
-  const rejected = h.run(["publish", h.htmlPath, "--name", "external", "--json"]);
+  const rejected = await h.run(["publish", h.htmlPath, "--name", "external", "--json"]);
   assert.equal(rejected.status, 1);
   assert.ok(rejected.stderr.includes("line 2") && rejected.stderr.includes("line 3") && rejected.stderr.includes("line 4"), "each external reference includes its source line");
   assert.ok(rejected.stderr.includes("CSP will block"), "lint explains the published CSP behavior");
-  const allowed = h.run(["publish", h.htmlPath, "--name", "external", "--allow-external", "--json"]);
+  const allowed = await h.run(["publish", h.htmlPath, "--name", "external", "--allow-external", "--json"]);
   assert.equal(allowed.status, 0, "explicit override permits publication");
   assert.ok(allowed.stderr.includes("Warning: External resource references"), "explicit override still warns");
 });
@@ -228,16 +238,16 @@ test("passphrase environment rules prevent silent key-mode changes", async (t) =
   const h = await harness(t);
   await h.writeHtml("<h1>passphrase rules</h1>");
 
-  const missing = h.run(["publish", h.htmlPath, "--name", "missing-pass", "--passphrase-env", "ABSENT_SHARE_PASSWORD"]);
+  const missing = await h.run(["publish", h.htmlPath, "--name", "missing-pass", "--passphrase-env", "ABSENT_SHARE_PASSWORD"]);
   assert.equal(missing.status, 1);
   assert.ok(missing.stderr.includes("is not set"));
 
-  receipt(h.run(
+  receipt(await h.run(
     ["publish", h.htmlPath, "--name", "protected", "--passphrase-env", "SHARE_TEST_PASSWORD", "--json"],
     { SHARE_TEST_PASSWORD: "correct horse" },
   ));
   const protectedBefore = await readRecord(h.state, "protected");
-  const protectedRotation = receipt(h.run(
+  const protectedRotation = receipt(await h.run(
     ["publish", h.htmlPath, "--name", "protected", "--new", "--passphrase-env", "SHARE_TEST_PASSWORD", "--json"],
     { SHARE_TEST_PASSWORD: "correct horse" },
   ));
@@ -245,18 +255,18 @@ test("passphrase environment rules prevent silent key-mode changes", async (t) =
   assert.ok(protectedBefore.secret !== protectedAfter.secret, "--new rotates the fragment key");
   assert.ok(protectedBefore.passphrase.salt !== protectedAfter.passphrase.salt, "--new rotates the passphrase salt");
   assert.ok(protectedRotation.deployId !== protectedBefore.deployId, "--new creates a fresh passphrase deployment");
-  const noPassphrase = h.run(["publish", h.htmlPath, "--name", "protected", "--json"]);
+  const noPassphrase = await h.run(["publish", h.htmlPath, "--name", "protected", "--json"]);
   assert.equal(noPassphrase.status, 1);
   assert.ok(noPassphrase.stderr.includes("uses a passphrase"));
 
-  receipt(h.run(["publish", h.htmlPath, "--name", "plain", "--json"]));
-  const passphraseWithoutNew = h.run(
+  receipt(await h.run(["publish", h.htmlPath, "--name", "plain", "--json"]));
+  const passphraseWithoutNew = await h.run(
     ["publish", h.htmlPath, "--name", "plain", "--passphrase-env", "SHARE_TEST_PASSWORD"],
     { SHARE_TEST_PASSWORD: "correct horse" },
   );
   assert.equal(passphraseWithoutNew.status, 1);
   assert.ok(passphraseWithoutNew.stderr.includes("Use --new"));
-  const passphraseWithNew = receipt(h.run(
+  const passphraseWithNew = receipt(await h.run(
     ["publish", h.htmlPath, "--name", "plain", "--new", "--passphrase-env", "SHARE_TEST_PASSWORD", "--json"],
     { SHARE_TEST_PASSWORD: "correct horse" },
   ));
@@ -266,13 +276,13 @@ test("passphrase environment rules prevent silent key-mode changes", async (t) =
 test("HTML size is capped and non-file paths are rejected", async (t) => {
   const h = await harness(t);
   await writeFile(h.htmlPath, Buffer.alloc(MAX_HTML_BYTES + 1, 32));
-  const tooLarge = h.run(["publish", h.htmlPath, "--name", "too-large"]);
+  const tooLarge = await h.run(["publish", h.htmlPath, "--name", "too-large"]);
   assert.equal(tooLarge.status, 1);
   assert.ok(tooLarge.stderr.includes("524288-byte limit"));
 
   const directory = path.join(h.root, "not-a-file");
   await mkdir(directory);
-  const nonFile = h.run(["publish", directory, "--name", "not-a-file"]);
+  const nonFile = await h.run(["publish", directory, "--name", "not-a-file"]);
   assert.equal(nonFile.status, 1);
   assert.ok(nonFile.stderr.includes("not a file"));
 });
@@ -280,7 +290,7 @@ test("HTML size is capped and non-file paths are rejected", async (t) => {
 test("records are private, list omits keys, and forget only removes local state", async (t) => {
   const h = await harness(t);
   await h.writeHtml("<h1>private record</h1>");
-  const published = receipt(h.run(["publish", h.htmlPath, "--name", "private", "--json"]));
+  const published = receipt(await h.run(["publish", h.htmlPath, "--name", "private", "--json"]));
   const recordPath = path.join(h.state, "lakebed-share", "private.json");
   const record = await readRecord(h.state, "private");
   const fileMode = (await stat(recordPath)).mode & 0o777;
@@ -288,7 +298,7 @@ test("records are private, list omits keys, and forget only removes local state"
   assert.equal(fileMode, 0o600);
   assert.equal(directoryMode, 0o700);
 
-  const listed = h.run(["list", "--json"]);
+  const listed = await h.run(["list", "--json"]);
   assert.equal(listed.status, 0);
   const entries = JSON.parse(listed.stdout);
   assert.equal(entries.length, 1);
@@ -298,12 +308,14 @@ test("records are private, list omits keys, and forget only removes local state"
   assert.ok(!listed.stdout.includes("fake-claim-token"), "list does not expose claim tokens");
   assert.ok(!listed.stdout.includes("#"), "list URLs have no fragment");
 
-  const url = h.run(["url", "private"]);
+  const url = await h.run(["url", "private"]);
   assert.equal(url.status, 0);
   assert.ok(url.stdout.trim() === published.url, "url returns the stored complete share URL");
-  const forgotten = h.run(["forget", "private"]);
+  const forgotten = await h.run(["forget", "private"]);
   assert.equal(forgotten.status, 0);
   assert.ok(forgotten.stdout.includes("remote deploy keeps serving"));
   assert.equal((await h.capturesList()).length, 1, "forget does not issue another Lakebed deployment");
   await assert.rejects(() => readFile(recordPath));
+});
+
 });
