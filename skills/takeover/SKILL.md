@@ -5,7 +5,7 @@ metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]
   scope: fleet
-  origin: "https://github.com/t3dotgg/tstack (1085050), Theo Browne, MIT"
+  origin: "https://github.com/t3dotgg/tstack (b4260d8), Theo Browne, MIT"
   requires: "gh, signed in"
 ---
 

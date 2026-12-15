@@ -11,7 +11,7 @@ merged here; issues are welcome.
 
 | Path | What it is |
 | --- | --- |
-| [`AGENTS.md`](AGENTS.md) | My global instructions, read by every harness. They name my own models, providers and habits, so read them as an example rather than copying them. |
+| [`AGENTS.md`](AGENTS.md) | Minimal global instructions read by every harness (writing style, CLI tool preferences, and temp-file hygiene). |
 | [`CLAUDE.md`](CLAUDE.md) | Imports `AGENTS.md` for Claude Code. |
 | [`skills/`](skills) | One folder per skill, each with a `SKILL.md`. |
 
@@ -35,7 +35,7 @@ Some skills are copies of other people's work, kept with their licenses:
 
 | Skills | Source | License |
 | --- | --- | --- |
-| `babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`, `leaving-pr-comments`, `modernize`, `sol-loop`, `takeover` | Theo Browne's [tstack](https://github.com/t3dotgg/tstack) | MIT, in each folder |
+| `babysit-pr`, `catch-up`, `council`, `file-pr`, `full-send`, `full-stop`, `leaving-pr-comments`, `modernize`, `sol-loop`, `takeover` | Theo Browne's [tstack](https://github.com/t3dotgg/tstack) | MIT, in each folder |
 | `pstack-*` | Lauren Tan's pstack, via [t3-pstack](https://github.com/chhoumann/t3-pstack) | MIT, in each folder |
 
-The rest (`effect`, `lakebed-share`) are mine. Every skill is under the MIT license; each folder carries its own `LICENSE`.
+The rest (`effect`, `git`, `lakebed-share`, `subagents`) are mine. Every skill is under the MIT license; each folder carries its own `LICENSE`.

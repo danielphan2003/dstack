@@ -5,7 +5,7 @@ metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]
   scope: fleet
-  origin: "https://github.com/t3dotgg/tstack (1085050), Theo Browne, MIT"
+  origin: "https://github.com/t3dotgg/tstack (b4260d8), Theo Browne, MIT"
   requires: "gh, signed in"
 ---
 
@@ -21,10 +21,14 @@ note callout:
 Actual comment starts here.
 ```
 
-Use the verified public name of the model that wrote the comment, and the
-user's name or GitHub login.
+Use the human-readable name of the model that wrote the comment, as reported by
+the harness, runtime info, or model catalog, and the user's name or GitHub
+login. Treat models reported by the harness as public by default; do not omit or
+replace a known model name because it is newer than your training cutoff or
+unfamiliar.
 
-If the harness does not expose a model name, use the harness name. Do not guess.
+Use the harness name alone only when the harness does not expose a model name.
+Do not guess or substitute another model's name.
 
 Before posting, check the entire comment, including quoted text and
 attachments, for secrets and private details.

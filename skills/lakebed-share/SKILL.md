@@ -26,7 +26,7 @@ Use `--new` to rotate the key and create a new deployment. Pass `--passphrase-en
 
 Run `list` to view saved share names, hosted URLs, claim status, and expiry. Run `url <name>` to print its complete share URL. Run `forget <name>` to remove only the local record. The remote deployment continues serving until it expires or is terminated with `lakebed deploy terminate`.
 
-The complete share URL is a secret. Anyone with it can decrypt the page unless a passphrase is set. Send a passphrase over a different channel. The encryption key stays in the URL fragment and is not sent to Lakebed.
+The complete share URL is a secret. Anyone with it can decrypt the page unless a passphrase is set. Send a passphrase over a different channel. The encryption key stays in the URL fragment and is not sent to Lakebed. When the user explicitly authorizes secrets in an encrypted share, secrets may be included only in the self-contained HTML passed to this skill; never in an ordinary Lakebed capsule, a commit, logs, or tool output.
 
 Pages must be self-contained. Inline or embed CSS, JavaScript, and images. Do not use third-party scripts. Decrypted pages run in a sandbox and cannot make network requests. The plaintext source file stays in place after publishing.
 
