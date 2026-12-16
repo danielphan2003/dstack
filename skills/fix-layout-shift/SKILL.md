@@ -1,6 +1,10 @@
 ---
 name: fix-layout-shift
-description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
+description: >-
+  Use when asked to find, audit, or fix layout shift, CLS, jumping content,
+  janky loading, or flicker: fonts, images, data arrival, buttons moving
+  before a click, or post-interaction shifts. For motion timing use review-
+  animations.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

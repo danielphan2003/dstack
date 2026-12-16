@@ -1,6 +1,10 @@
 ---
 name: interrupt-ui
-description: Make every animation interruptible — interrupt each one halfway, find the ones that jump, restart, ignore clicks, or block the page, and fix the cause. Use when an animation jumps or restarts when triggered quickly, when a dialog, menu, or drawer can't be closed while it's opening, when clicks are ignored until an animation finishes, or when asked to check whether animations are interruptible. For building a drag or swipe from scratch use gestures; for reviewing easing and duration use review-animations.
+description: >-
+  Use when animations jump or restart on quick triggers, or when dialogs,
+  menus, drawers, or clicks are blocked until an animation finishes;
+  interrupts motion halfway and fixes the cause. For drag or swipe use
+  gestures.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

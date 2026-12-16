@@ -1,6 +1,9 @@
 ---
 name: pick-ui-library
-description: Pick the library for a frontend task from a curated list — primitives, toasts, drawers, command menus, OTP, numbers, charts, virtualization, drag and drop, state, styling.
+description: >-
+  Use when picking a frontend library from a curated list: primitives, toasts,
+  drawers, command menus, OTP, numbers, charts, virtualization, drag and drop,
+  state, or styling.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

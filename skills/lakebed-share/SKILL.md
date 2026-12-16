@@ -1,6 +1,8 @@
 ---
 name: lakebed-share
-description: Use only to share an HTML page outside the current T3 thread, privately with end-to-end encryption. For a visual inside a T3 thread, use T3's html_render instead.
+description: >-
+  Use only to share an HTML page privately outside the current T3 thread with
+  end-to-end encryption. Inside T3 use html_render.
 license: MIT
 metadata:
   harness: [claude, codex, opencode, antigravity]

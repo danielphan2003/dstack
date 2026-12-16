@@ -1,6 +1,8 @@
 ---
 name: git
-description: Use whenever committing, pushing, opening a GitHub PR, or pushing a Radicle patch (unsigned commits, Conventional Commits, branch-only workflow, Radicle patch URL linking).
+description: >-
+  Use when committing, pushing, opening a GitHub PR, or pushing a Radicle
+  patch.
 license: MIT
 metadata:
   harness: [claude, codex, opencode, antigravity]

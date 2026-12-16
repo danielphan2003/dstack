@@ -1,8 +1,7 @@
 ---
 name: modernize
 description: >-
-  For getting old prs up to date. Use when asked to rebase a pr or
-  "modernize".
+  Use when asked to rebase or modernize an old PR.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

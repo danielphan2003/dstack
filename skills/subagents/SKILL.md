@@ -1,6 +1,8 @@
 ---
 name: subagents
-description: Use before calling delegate_task or spawning any subagent, and whenever council, sol-loop, or pstack-interrogate needs provider, model, and effort routing (no OpenCode Zen, no paid extra Claude routes, xhigh ceiling on frontier models).
+description: >-
+  Use before delegating or spawning a subagent, and when council, sol-loop, or
+  pstack-interrogate needs provider, model, and effort routing.
 license: MIT
 metadata:
   harness: [claude, codex, opencode, antigravity]

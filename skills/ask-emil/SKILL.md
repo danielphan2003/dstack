@@ -1,6 +1,8 @@
 ---
 name: ask-emil
-description: Ask which skill or flow fits your situation. A router over the skills in this repo.
+description: >-
+  Use when unsure which design or motion skill or flow fits; routes to the
+  right skill in this repository.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

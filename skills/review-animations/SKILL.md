@@ -1,6 +1,8 @@
 ---
 name: review-animations
-description: Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned.
+description: >-
+  Use when reviewing animation or motion code against a high craft bar;
+  defaults to flagging and approval is earned.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]

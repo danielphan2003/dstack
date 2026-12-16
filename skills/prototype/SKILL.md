@@ -1,6 +1,9 @@
 ---
 name: prototype
-description: Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them live and promote the one that feels right.
+description: >-
+  Use when asked to prototype multiple genuinely different versions of a UI
+  piece, rendered behind a visual picker to flip through and promote the right
+  one.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]
