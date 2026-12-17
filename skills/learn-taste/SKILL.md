@@ -110,7 +110,7 @@ Entry format:
 
 - **Raised surfaces (cards, popovers, menus) use `shadow-raised`, never a solid border.**
   Why: a solid border makes a raised surface look flat and heavy; a semi-transparent shadow separates it from the background and adapts to both themes.
-  <!-- 2026-11-12: "no, semi-transparent shadow, not a border" -->
+  <!-- "no, semi-transparent shadow, not a border" -->
 ```
 
 The comment holds the date and the user's words. When a later correction conflicts, it shows which rule is newer and what the user actually said.
