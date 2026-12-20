@@ -8,6 +8,7 @@ metadata:
   platform: [linux]
   scope: fleet
   origin: "https://github.com/emilkowalski/skills (8191efe18fc813cc77854c0b7dc10960d18130fa), Emil Kowalski, MIT"
+  discover: router
   requires: "none"
 ---
 

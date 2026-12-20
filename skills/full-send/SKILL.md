@@ -29,7 +29,8 @@ Only assume this autonomy when the user explicitly says "full send".
    smallest change that solves the goal.
 2. **Prove it:** Verify every change directly (repro before/after, repo checks,
    or running the app for UI/runtime work). Delete temporary repro tests unless
-   they clear the repo's testing bar.
+   they clear the repo's testing bar. Do not auto-trigger `council` or
+   `sol-loop` unless the user asked for them.
 3. **Open the PR:** Rebase onto the latest default branch and open a real PR
    (not a draft) with a short problem/fix summary, a Verification note
    (`Tests kept: none` is fine), and your model/harness blurb. Attach

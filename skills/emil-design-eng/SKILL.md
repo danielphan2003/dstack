@@ -1,9 +1,8 @@
 ---
 name: emil-design-eng
 description: >-
-  Use for Emil Kowalski's design-engineering polish when building or reviewing
-  UI interactions: press and hover states, popover origin, tooltip timing,
-  transitions, clip-path, drag details, or subtle component craft.
+  Use for Emil Kowalski UI polish: press/hover states, popovers, tooltips,
+  transitions, clip-path, drag details, and subtle component craft.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]
@@ -13,6 +12,8 @@ metadata:
 ---
 
 # Design Engineering
+
+> Sibling `../<skill>/SKILL.md` references below resolve in `~/.agents/skill-library`, `~/.gemini/config/skill-library`, or the canonical sibling directory after resolving symlinks.
 
 ## Initial Response
 

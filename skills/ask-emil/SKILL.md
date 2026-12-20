@@ -1,8 +1,8 @@
 ---
 name: ask-emil
 description: >-
-  Use when unsure which design or motion skill or flow fits; routes to the
-  right skill in this repository.
+  Use for UI design, web/Expo animations, gestures, layout shift, mobile feel,
+  Sonner toasts, or routing to Emil Kowalski specialist guides.
 metadata:
   harness: [claude, codex, opencode, antigravity]
   platform: [linux]
@@ -13,7 +13,7 @@ metadata:
 
 # Ask Emil
 
-Before stating what a skill does or recommending one, read that skill's SKILL.md: the summaries here are for orientation only. Then recommend **one** skill (or one short sequence) for the user's situation, say why in a sentence, and name the skill they'd reach for next. Don't list the whole map back at them.
+Before applying or recommending a specialist skill, read its `SKILL.md` on demand (the summaries below are orientation only): check `~/.agents/skill-library/<skill>/SKILL.md`, `~/.gemini/config/skill-library/<skill>/SKILL.md`, or sibling `../<skill>/SKILL.md` (resolving symlinks to the canonical directory first), and follow relative `../<other>/SKILL.md` links inside that same directory. For actionable implementation, debugging, or review requests, load the matching specialist guide and execute it directly rather than telling the user to invoke a hidden slash command. When the user is explicitly asking which skill or workflow to pick, recommend **one** skill (or one short sequence), say why in a sentence, and name what to reach for next without dumping the whole map.
 
 A **flow** is a path through the skills. Most UI work travels one **main flow**, from idea to shipped. Some skills are **upkeep** you run on a codebase that already exists, some are **references** that sit underneath everything, and a few stand alone.
 

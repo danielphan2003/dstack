@@ -27,7 +27,7 @@ it must not start subagents.
 
 ## Budget
 
-- Up to 3 rounds (up to 5 for security, auth, permissions, data loss, or
+- Up to 2 rounds (up to 3 for security, auth, permissions, data loss, or
   concurrency, or if the user asks).
 - Stop early if a round only has nits, or if your edits are only docs,
   comments, formatting, or deleting redundant tests.

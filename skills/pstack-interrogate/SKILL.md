@@ -6,7 +6,7 @@ metadata:
   platform: [linux]
   scope: fleet
   origin: "https://github.com/chhoumann/t3-pstack (238d156), Lauren Tan's pstack, MIT"
-  requires: "T3 Code delegation; council members in the subagents skill"
+  requires: "T3 Code delegation; model hints and guardrails in the subagents skill"
 ---
 
 # Interrogate
@@ -29,13 +29,11 @@ Before spawning reviewers, state the intent in one clear paragraph from the user
 
 ## Step 3, Spawn Reviewers
 
-Launch all reviewers in a single response with `delegate_task`, one per council member listed in the `subagents` skill, labeled Reviewer A, B, and so on to match the member count. If no council is listed, report that instead of choosing models.
+Read the `subagents` skill for provider guardrails and effort caps, then resolve two capable independent model families from `orchestrator_capabilities` and launch both read-only reviewers in a single response with `delegate_task` (Reviewer A and Reviewer B) for one round. If a requested model or required distinct family is unavailable, report it instead of substituting another provider or an unfunded route.
 
-Each reviewer gets `role: "review"`, a brief that says to inspect only and change no file, and `target` set from its council entry.
+Each reviewer gets `role: "review"`, a brief that says to inspect only and change no file, and `target` set from `orchestrator_capabilities`.
 
-If `delegate_task` rejects a council entry, run that reviewer on another target of the same family from `orchestrator_capabilities` and say so. A model's family is the first segment of its ID's last `/` part, such as `claude`, `gpt`, or `mimo`, whatever provider instance serves it. With no family match, report the missing reviewer instead of substituting another family.
-
-Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with the stated intent, the diff or file contents, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`. Use each council entry's reasoning level as written; never raise it to `max` or enable fast mode.
+Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with the stated intent, the diff or file contents, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`. Never raise frontier reasoning effort to `max` or enable fast mode.
 
 ## Step 4, Synthesize
 

@@ -1,9 +1,7 @@
 ---
 name: wattpad-archiver
 description: >-
-  Use when the user wants to download, archive, back up, or export a Wattpad
-  library or Bookshelf as EPUBs with Daniel's wattpad-archiver CLI or MCP
-  server.
+  Use to download, archive, back up, or export a Wattpad library as EPUBs via wattpad-archiver.
 license: MIT
 compatibility: Needs Node 24, pnpm, network access to wattpad.com, and the user's Wattpad username and `token` cookie.
 metadata:

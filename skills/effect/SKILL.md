@@ -1,9 +1,7 @@
 ---
 name: effect
 description: >-
-  Use when building production TypeScript apps with Effect v4: workflows,
-  services, layers, schemas, config, schedules, caches, streams, HTTP clients,
-  and tests.
+  Use when building TypeScript apps with Effect v4 (services, layers, schemas, streams, HTTP, tests).
 license: MIT
 compatibility: Requires Effect v4. Examples are reviewed against the version documented in this repository.
 metadata:
