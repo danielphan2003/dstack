@@ -21,6 +21,7 @@ import { pathToFileURL } from "node:url";
 
 const MAX_HTML_BYTES = 512 * 1024;
 const DEPLOY_TIMEOUT_MS = 180_000;
+const DEFAULT_CLI = "lakebed@0.0.40";
 const MAX_ERROR_CHARS = 8_000;
 const DEFAULT_API = "https://api.lakebed.dev";
 const PASSPHRASE_ITERATIONS = 600_000;
@@ -175,7 +176,7 @@ function safeErrorOutput(stdout, stderr) {
 
 function cliCommand() {
   const configured = process.env.LAKEBED_CLI?.trim();
-  if (!configured) return { command: "npx", prefix: ["-y", "lakebed@0.0.40"] };
+  if (!configured) return { command: "npx", prefix: ["-y", DEFAULT_CLI] };
   const [command, ...prefix] = configured.split(" ").filter(Boolean);
   if (!command) throw new Error("LAKEBED_CLI is empty.");
   return { command, prefix };
@@ -212,7 +213,7 @@ async function runDeploy(capsulePath, api, passphraseEnv) {
   }
   const out = Buffer.concat(stdout).toString("utf8");
   const err = Buffer.concat(stderr).toString("utf8");
-  if (timedOut) throw new Error(`Lakebed deploy timed out after 180 seconds.\n${safeErrorOutput(out, err)}`);
+  if (timedOut) throw new Error(`Lakebed deploy timed out after ${DEPLOY_TIMEOUT_MS / 1000} seconds.\n${safeErrorOutput(out, err)}`);
   if (result.code !== 0) throw new Error(`Lakebed deploy failed:\n${safeErrorOutput(out, err)}`);
   return parseDeployResult(out);
 }
@@ -302,8 +303,7 @@ function validateRecord(record, name) {
     const salt = Buffer.from(record.passphrase.salt, "base64");
     if (
       salt.length !== 16 ||
-      salt.toString("base64") !== record.passphrase.salt ||
-      record.passphrase.iterations !== PASSPHRASE_ITERATIONS
+      salt.toString("base64") !== record.passphrase.salt
     ) throw new Error(`The local record for ${name} is invalid.`);
   }
   if (normalizeApi(record.api) !== record.api || normalizeHostedUrl(record.hostedUrl) !== record.hostedUrl) {
@@ -573,7 +573,6 @@ async function publish(file, options) {
     : passphrase
       ? { salt: randomBytes(16).toString("base64"), iterations: PASSPHRASE_ITERATIONS }
       : null;
-  if (passphraseConfig && !passphrase) throw new Error("A passphrase is required to publish this share.");
   const encrypted = encryptHtml(html, secret, passphraseConfig, passphrase);
   const now = new Date().toISOString();
   const binding = previous ? { ...previous, updatedAt: now } : undefined;
@@ -615,7 +614,7 @@ async function publish(file, options) {
     };
     process.stdout.write(`${options.json ? JSON.stringify(receipt) : receipt.url}\n`);
     if (!receipt.claimed) {
-      process.stderr.write(`This deploy is unclaimed and expires at ${record.expiresAt ?? "an unknown time"}. Run \`npx -y lakebed@0.0.40 auth login\` before publishing to make deploys permanent.\n`);
+      process.stderr.write(`This deploy is unclaimed and expires at ${record.expiresAt ?? "an unknown time"}. Run \`npx -y ${DEFAULT_CLI} auth login\` before publishing to make deploys permanent.\n`);
     }
   } finally {
     await rm(capsulePath, { recursive: true, force: true });

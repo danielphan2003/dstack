@@ -79,17 +79,27 @@ async function readRecord(state, name) {
   return JSON.parse(await readFile(path.join(state, "lakebed-share", `${name}.json`), "utf8"));
 }
 
-function decryptWithGeneratedShell(client, secret, hashPrefix, passphrase) {
+function clientSlice(client, endMarker, message) {
   const start = client.indexOf("const CIPHERTEXT = ");
-  const end = client.indexOf("function showHtml(html)");
-  assert.ok(start >= 0 && end > start, "published capsule contains decrypting shell code");
-  const source = `${client.slice(start, end)}\nglobalThis.testDecrypt = decryptHtml;`;
-  const context = vm.createContext({
+  const end = client.indexOf(endMarker);
+  assert.ok(start >= 0 && end > start, message);
+  return client.slice(start, end);
+}
+
+function shellContext(extra) {
+  return vm.createContext({
     atob: globalThis.atob,
     crypto: globalThis.crypto,
     TextDecoder,
     TextEncoder,
     Uint8Array,
+    ...extra,
+  });
+}
+
+function decryptWithGeneratedShell(client, secret, hashPrefix, passphrase) {
+  const source = `${clientSlice(client, "function showHtml(html)", "published capsule contains decrypting shell code")}\nglobalThis.testDecrypt = decryptHtml;`;
+  const context = shellContext({
     window: { location: { hash: `#${hashPrefix}${secret}` } },
   });
   vm.runInContext(source, context);
@@ -97,17 +107,10 @@ function decryptWithGeneratedShell(client, secret, hashPrefix, passphrase) {
 }
 
 function showPublishedHtml(client, html) {
-  const start = client.indexOf("const CIPHERTEXT = ");
-  const end = client.indexOf("export function App()");
-  assert.ok(start >= 0 && end > start, "published capsule contains its sandboxed page shell");
+  const shell = clientSlice(client, "export function App()", "published capsule contains its sandboxed page shell");
   const iframe = { attributes: new Map(), style: {}, setAttribute(name, value) { this.attributes.set(name, value); } };
   const body = { style: {}, children: [], replaceChildren(child) { this.children = [child]; } };
-  const context = vm.createContext({
-    atob: globalThis.atob,
-    crypto: globalThis.crypto,
-    TextDecoder,
-    TextEncoder,
-    Uint8Array,
+  const context = shellContext({
     document: { createElement: () => iframe, body },
     DOMParser: class {
       parseFromString(source) {
@@ -122,7 +125,7 @@ function showPublishedHtml(client, html) {
       }
     },
   });
-  vm.runInContext(`${client.slice(start, end)}\nglobalThis.showPublishedHtml = showHtml;`, context);
+  vm.runInContext(`${shell}\nglobalThis.showPublishedHtml = showHtml;`, context);
   context.showPublishedHtml(html);
   return iframe;
 }
@@ -143,7 +146,6 @@ test("Node encryption round-trips through the generated WebCrypto shell in both 
   assert.equal(await decryptWithGeneratedShell(plainClient, plainRecord.secret, "", ""), html);
   const iframe = showPublishedHtml(plainClient, html);
   assert.equal(iframe.attributes.get("sandbox"), "allow-scripts allow-modals allow-downloads");
-  assert.ok(!iframe.attributes.get("sandbox").includes("allow-same-origin"));
   assert.equal(iframe.attributes.get("referrerpolicy"), "no-referrer");
   const [csp] = iframe.parsedHead.prepended;
   assert.equal(csp.httpEquiv, "Content-Security-Policy", "CSP meta goes first in the page head");
