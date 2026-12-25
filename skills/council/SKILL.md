@@ -15,10 +15,12 @@ Before auditing, address outstanding PR comments, fix known issues, and run
 checks (skip fixes to code being replaced).
 
 Read the `subagents` skill (or user instructions) for model hints, provider
-guardrails, and effort caps, and run those read-only delegates in parallel
-(the flagship model families listed in `subagents`). If a named model or
-required distinct family is unavailable in `orchestrator_capabilities`, report
-it instead of substituting.
+guardrails, and effort caps, and run those read-only delegates in parallel.
+Seat three independent flagship families resolved from
+`orchestrator_capabilities`: prefer current Codex GPT Astra, Gemini Neon, and
+Qwen Max when available, and seat another available flagship family (such as
+Claude Opus) when one of those is absent. If the user named a model that is
+unavailable in `orchestrator_capabilities`, report it instead of substituting.
 
 For code reviews or `council N`, ask each delegate for a score out of 10. Tell
 them to flag low-value or redundant tests and not deduct points for missing
