@@ -28,6 +28,15 @@ Resolve capability and family hints against `orchestrator_capabilities` at call 
 - **Visual, multimodal, or large cross-repo synthesis:** favor a capable lightweight Gemini (`gemini-helium` or successor) when available, or Gemini Neon when deep frontier reasoning is needed.
 - **Frontier reasoning or review:** pick from the three flagship families in `orchestrator_capabilities`: current Codex GPT Astra, Gemini Neon, or Qwen Max.
 
+## Reasoning effort defaults
+
+Apply these tiers to frontier subagents (via the model's reasoning option reported by `orchestrator_capabilities`):
+
+- **`medium` (default):** everyday engineering, including targeted bug fixes, codebase/DB/lint audits, git history synthesis, bug triage, architecture/UX tradeoffs, and planning.
+- **`low`:** single-layer lookups, factual or conceptual Q&A, mechanical extraction, status checks, and well-specified single-file edits. Avoid `low` when correctness depends on checking a second layer (hidden library/OS defaults, cross-file races, spec edge cases, or wide scans).
+- **`high`:** only for multi-layer root-cause traps (where an obvious fix can hit an underlying library/framework default), wide open-ended cross-stack discovery audits, security/boundary reviews, or when a `medium` pass flags uncertainty across a boundary. When a `medium` session hits one of these triggers, delegate a focused `high` check rather than escalating the whole thread.
+- **`xhigh`:** off by default; use only for scope-constrained exhaustive audits or when explicitly requested (e.g. `sol-loop`).
+
 ## Hard guardrails
 
 - Prefer T3 Code's orchestrator (`orchestrator_capabilities` once per thread, then `delegate_task`). Use a harness's native subagent tool only when T3 is unavailable, and state why.
