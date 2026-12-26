@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import test, { describe } from "node:test";
+import { collectExternalReferences } from "./share.mjs";
 
 const script = fileURLToPath(new URL("./share.mjs", import.meta.url));
 const MAX_HTML_BYTES = 512 * 1024;
@@ -318,6 +319,36 @@ test("records are private, list omits keys, and forget only removes local state"
   assert.ok(forgotten.stdout.includes("remote deploy keeps serving"));
   assert.equal((await h.capturesList()).length, 1, "forget does not issue another Lakebed deployment");
   await assert.rejects(() => readFile(recordPath));
+});
+
+test("collectExternalReferences matches line numbers across edge cases", () => {
+  const cases = [
+    "",
+    "<p>no external refs here</p>\n<img src=\"data:image/png;base64,abc\">",
+    "<img src=\"https://one.example.test/a.png\">",
+    "line1\r\n<img src='http://two.example.test/b.png'> <img src=https://three.example.test/c.png>\n\n<style>@import url(//four.example.test/d.css);</style>",
+    "<link href=\"https://first.example.test/1.css\">\n<div style=\"background:url('https://second.example.test/2.png')\"></div>\r\n<script src=\"https://last.example.test/3.js\"></script>\n",
+  ];
+  for (const html of cases) {
+    const actual = collectExternalReferences(html);
+    const patterns = [
+      /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+      /\burl\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi,
+      /@import\s+(?:url\s*\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s);]+))/gi,
+    ];
+    const expected = new Map();
+    for (const pattern of patterns) {
+      for (const match of html.matchAll(pattern)) {
+        const value = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+        if (!/^(?:https?:\/\/|\/\/)/i.test(value)) continue;
+        const offset = match.index + match[0].indexOf(value);
+        expected.set(offset, html.slice(0, offset).split("\n").length);
+      }
+    }
+    const expectedLines = [...expected.values()].sort((a, b) => a - b);
+    assert.deepEqual(actual.map((item) => item.line), expectedLines);
+  }
 });
 
 });

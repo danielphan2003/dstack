@@ -229,13 +229,32 @@ function safeReference(reference) {
   });
 }
 
-function collectExternalReferences(html) {
+export function collectExternalReferences(html) {
   const patterns = [
     /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
     /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
     /\burl\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi,
     /@import\s+(?:url\s*\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s);]+))/gi,
   ];
+  let newlineOffsets;
+  const lineNumberAt = (offset) => {
+    if (!newlineOffsets) {
+      newlineOffsets = [];
+      let index = html.indexOf("\n");
+      while (index !== -1) {
+        newlineOffsets.push(index);
+        index = html.indexOf("\n", index + 1);
+      }
+    }
+    let low = 0;
+    let high = newlineOffsets.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (newlineOffsets[mid] < offset) low = mid + 1;
+      else high = mid;
+    }
+    return low + 1;
+  };
   const found = new Map();
   for (const pattern of patterns) {
     for (const match of html.matchAll(pattern)) {
@@ -243,7 +262,7 @@ function collectExternalReferences(html) {
       if (!/^(?:https?:\/\/|\/\/)/i.test(value)) continue;
       const offset = match.index + match[0].indexOf(value);
       found.set(offset, {
-        line: html.slice(0, offset).split("\n").length,
+        line: lineNumberAt(offset),
         reference: safeReference(match[0].trim()),
       });
     }
