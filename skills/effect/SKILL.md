@@ -54,6 +54,7 @@ If a task spans several branches, read all matching files before editing.
 - Prefer Effect HTTP client modules for outgoing HTTP in Effect applications when their typed errors, layers, and client transforms are useful.
 - Prefer Effect-aware tests, explicit layers, and deterministic synchronization over sleeps.
 - Prefer decoders and `schema.makeEffect(...)` at untrusted boundaries; reserve throwing `schema.make(...)` for trusted construction, and never use casts to skip validation.
+- Use `Predicate.isObject` / `Predicate.isTagged` from `effect/Predicate` and bare `export const isFoo = Schema.is(Foo)` predicates instead of local `isRecord` helpers, manual `typeof`/`null`/`Array.isArray` checks, or wrapper lambdas around `Schema.is`.
 
 ## Quick Selection Guide
 
@@ -102,3 +103,4 @@ If a task spans several branches, read all matching files before editing.
 - Do not hide required application authority, credentials, persistence, transports, or external services behind `Context.Reference` defaults.
 - Do not add arbitrary `Effect.sleep(...)` to tests when a deterministic synchronization primitive is available.
 - Do not hand-roll Map/TTL/prune caches or in-flight dedupe when `effect/Cache` fits.
+- Do not define local `isRecord` / `isPlainObject` helpers, alias `Predicate.isObject`, or wrap static `Schema.is(Foo)(x)` calls in arrow/function wrappers.
